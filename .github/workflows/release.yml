@@ -55,13 +55,13 @@ jobs:
 
       - name: build
         env:
-          ANDROID_SDK: ${{ env.ANDROID_HOME }}
           FLOW_KEYSTORE: ${{ runner.temp }}/release.jks
           FLOW_KEYSTORE_PASS: ${{ secrets.FLOW_KEYSTORE_PASS }}
           FLOW_KEY_ALIAS: arsist-flow
           FLOW_VERSION_NAME: ${{ steps.v.outputs.name }}
           FLOW_VERSION_CODE: ${{ steps.v.outputs.code }}
         run: |
+          export ANDROID_SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           # ランナーの SDK に android-35 が無ければ入れる
           [ -f "$ANDROID_SDK/platforms/android-35/android.jar" ] || yes | "$ANDROID_SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" >/dev/null
           ./android/build.sh

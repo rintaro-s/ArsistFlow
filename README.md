@@ -92,7 +92,7 @@ cd android && ./build.sh --upload     # 作ってサーバーに置く (FLOW_SER
 - Android 12 以上では、**ArsistFlow が前に入れたアプリ**の更新は確認無しで入る (裏の自動更新も)。最初の 1 回と、
   別の方法で入れたアプリの更新は確認の画面が出る
 - 裏で 30 分ごとに更新を確かめる (設定でオフ)。アプリの拡張機能から `arsistflow://update?package=…` で開かれると、そのアプリの更新を始める
-- 署名の鍵 `android/keystore/arsist-flow.jks` は**なくさないこと** (ArsistFlow 自身を更新するには同じ鍵が要る)。gitignore 済み
+- 署名は設定不要。この PC の Android のデバッグ鍵 (`~/.android/debug.keystore`、Unity が Arsist のアプリに使うのと同じ) で署名する
 
 ## 3. アプリに拡張機能を入れる
 
@@ -105,9 +105,10 @@ cd /mnt/github/Arsist-EN && npm run ext:link -- /mnt/github/ArsistFlow/extension
 プロジェクトの 拡張機能 タブで「ArsistFlow (配信・更新)」を有効にし、必要なら設定 (`server`・`channel`・`readToken`) を変える。
 有効にした APK を一度 ArsistFlow で入れれば、以後スクリプトの変更は入れ直し不要になる。
 
-**署名の鍵を決めておく。** Android は、同じ鍵で署名された APK でないと上書き更新しない。Arsist は既定で
-その PC の `~/.android/debug.keystore` で署名するので、ビルドする PC が 1 台なら何もしなくてよい。別の PC・CI でも
-作るなら、Arsist のビルドに次の環境変数を渡す (鍵・合言葉はプロジェクトに書かない):
+**署名は何もしなくてよい。** Arsist も ArsistFlow も、ビルドした PC の `~/.android/debug.keystore` で署名する。
+Android は同じ鍵で署名された APK でないと上書き更新しないので、気にするのは **ビルドする PC を変えたとき** だけ
+(別の PC で作った APK は「署名が違う」で入らない → アプリを一度削除して入れ直すか、前の PC の
+`~/.android/debug.keystore` をコピーする)。複数の PC・CI で作り続けるなら、同じ鍵を次の環境変数で渡す:
 
 ```bash
 export ARSIST_ANDROID_KEYSTORE=/path/app.jks ARSIST_ANDROID_KEY_ALIAS=app ARSIST_ANDROID_KEYSTORE_PASS=… # ARSIST_ANDROID_KEY_PASS (無ければ同じ)

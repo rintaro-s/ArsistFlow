@@ -1,4 +1,4 @@
-# 署名の鍵 (なくさない・公開しない。別の場所にも控えておく)
+# 自分の鍵を置くなら (公開しない)
 android/keystore/
 android/build/
 server/data/

@@ -7,8 +7,9 @@
 # 環境変数:
 #   ANDROID_SDK   既定: Unity 6000.0.81f1 の AndroidPlayer/SDK
 #   JAVA_HOME     既定: Unity の AndroidPlayer/OpenJDK
-#   FLOW_KEYSTORE 署名の鍵 (既定 ./keystore/arsist-flow.jks。無ければ作る)。ArsistFlow 自身の更新には同じ鍵が要るので、なくさないこと
-#   FLOW_KEYSTORE_PASS  既定 "arsistflow" (自分の鍵を使うなら変える)
+#   署名: 既定はこの PC の Android のデバッグ鍵 ~/.android/debug.keystore (Unity が Arsist のアプリに使うのと同じ。
+#         無ければ Android Studio と同じ決まりで作る)。設定は要らない。別の鍵にするなら
+#   FLOW_KEYSTORE / FLOW_KEYSTORE_PASS / FLOW_KEY_ALIAS
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -18,8 +19,9 @@ JAVA_HOME="${JAVA_HOME:-$UNITY_ANDROID/OpenJDK}"
 BT="$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)"
 PLATFORM="$SDK/platforms/android-35/android.jar"
 [ -f "$PLATFORM" ] || PLATFORM="$(ls "$SDK"/platforms/android-*/android.jar | sort -V | tail -1)"
-KEYSTORE="${FLOW_KEYSTORE:-keystore/arsist-flow.jks}"
-PASS="${FLOW_KEYSTORE_PASS:-arsistflow}"
+KEYSTORE="${FLOW_KEYSTORE:-$HOME/.android/debug.keystore}"
+PASS="${FLOW_KEYSTORE_PASS:-android}"
+ALIAS="${FLOW_KEY_ALIAS:-androiddebugkey}"
 export PATH="$JAVA_HOME/bin:$PATH"
 
 for t in aapt2 d8 zipalign apksigner; do [ -x "$BT/$t" ] || { echo "missing $BT/$t" >&2; exit 1; }; done
@@ -36,11 +38,11 @@ cp build/unsigned.apk build/with-dex.apk
 
 if [ ! -f "$KEYSTORE" ]; then
   mkdir -p "$(dirname "$KEYSTORE")"
-  keytool -genkeypair -keystore "$KEYSTORE" -storepass "$PASS" -keypass "$PASS" -alias arsist-flow \
-    -keyalg RSA -keysize 3072 -validity 36500 -dname "CN=ArsistFlow" >/dev/null 2>&1
-  echo "created signing key $KEYSTORE — keep it (ArsistFlow updates need the same key)"
+  keytool -genkeypair -keystore "$KEYSTORE" -storepass "$PASS" -keypass "$PASS" -alias "$ALIAS" \
+    -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+  echo "created $KEYSTORE (Android debug key)"
 fi
-"$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass "pass:$PASS" --ks-key-alias arsist-flow --out build/ArsistFlow.apk build/aligned.apk
+"$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass "pass:$PASS" --ks-key-alias "$ALIAS" --out build/ArsistFlow.apk build/aligned.apk
 "$BT/apksigner" verify build/ArsistFlow.apk
 echo "built $(pwd)/build/ArsistFlow.apk ($(du -h build/ArsistFlow.apk | cut -f1))"
 

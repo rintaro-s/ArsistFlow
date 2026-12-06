@@ -64,7 +64,7 @@ jobs:
           export ANDROID_SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           # ランナーの SDK に android-35 が無ければ入れる
           [ -f "$ANDROID_SDK/platforms/android-35/android.jar" ] || yes | "$ANDROID_SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" >/dev/null
-          ./android/build.sh
+          bash ./android/build.sh
           rm -f "$RUNNER_TEMP/release.jks"
 
       - name: release

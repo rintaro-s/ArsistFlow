@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ArsistFlow</string>
+    <string name="server">サーバー</string>
+    <string name="channel">チャンネル</string>
+    <string name="token">読み取りの合言葉 (サーバーにあれば)</string>
+    <string name="save">保存</string>
+    <string name="refresh">更新を確かめる</string>
+    <string name="settings">設定</string>
+    <string name="auto_update">裏で自動的に更新する</string>
+    <string name="perm_title">アプリのインストールを許可</string>
+    <string name="perm_body">adb を使わずにアプリを入れ・更新するには「提供元不明のアプリのインストール」の許可が要ります。タップして設定を開き、ArsistFlow を許可してください。</string>
+    <string name="perm_ok">アプリのインストールは許可済み</string>
+    <string name="install">入れる</string>
+    <string name="update">更新</string>
+    <string name="open">開く</string>
+    <string name="reinstall">入れ直す</string>
+    <string name="uninstall">削除</string>
+    <string name="not_installed">未インストール</string>
+    <string name="up_to_date">最新</string>
+    <string name="update_available">更新あり: %1$s</string>
+    <string name="other_build">インストール済み (別のビルド: %1$s)</string>
+    <string name="downloading">ダウンロード中… %1$d%%</string>
+    <string name="installing">インストール中…</string>
+    <string name="installed">インストールしました</string>
+    <string name="failed">失敗: %1$s</string>
+    <string name="loading">読み込み中…</string>
+    <string name="no_apps">まだアプリがありません。CI から flow push &lt;project> で送ってください。</string>
+    <string name="cannot_reach">サーバーにつながりません: %1$s</string>
+    <string name="self_name">ArsistFlow 本体</string>
+    <string name="notif_channel">アプリの更新</string>
+    <string name="notif_updates">%1$d 件の更新があります</string>
+    <string name="notif_updated">%1$s を更新しました</string>
+    <string name="content_line">中身 %1$s</string>
+    <string name="signature_mismatch">新しい APK の署名が入っているアプリと違います。アプリを一度削除する (データは消えます) か、同じ鍵でビルドしてください (ARSIST_ANDROID_KEYSTORE)。</string>
+    <string name="launching">%1$s を起動しています…</string>
+</resources>

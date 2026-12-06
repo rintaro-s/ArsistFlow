@@ -1,0 +1,27 @@
+# /etc/systemd/system/arsist-flow.service
+#   sudo cp arsist-flow.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now arsist-flow
+# 合言葉は /etc/arsist-flow.env に (chmod 600):
+#   PUSH_TOKEN=<長いランダムな文字列>     (openssl rand -hex 32)
+#   READ_TOKEN=                           (空なら誰でも取れる)
+[Unit]
+Description=ArsistFlow server (Arsist app delivery)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/ArsistFlow/server
+Environment=PORT=8787
+Environment=HOST=127.0.0.1
+Environment=BASE_PATH=/arssit
+Environment=DATA_DIR=/home/pi/ArsistFlow/server/data
+EnvironmentFile=-/etc/arsist-flow.env
+ExecStart=/usr/bin/node /home/pi/ArsistFlow/server/server.mjs
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/home/pi/ArsistFlow/server/data
+
+[Install]
+WantedBy=multi-user.target

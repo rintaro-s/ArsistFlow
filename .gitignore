@@ -1,0 +1,5 @@
+# 署名の鍵 (なくさない・公開しない。別の場所にも控えておく)
+android/keystore/
+android/build/
+server/data/
+node_modules/

@@ -1,0 +1,153 @@
+{
+  "id": "arsist-flow",
+  "version": "1.0.0",
+  "name": {
+    "en": "ArsistFlow updates",
+    "ja": "ArsistFlow (配信・更新)"
+  },
+  "description": {
+    "en": "Delivers updates from an ArsistFlow server (CI/CD). Scripts, and for Layster.Spatial the things' rules, minds and data, are fetched at start-up and used without reinstalling the APK. When the scenes, UI, models or extensions change, the server has a new APK and the ArsistFlow app on the device installs it without adb. Script API flow.*.",
+    "ja": "ArsistFlow サーバーから更新を受け取ります (CI/CD 用)。スクリプトと、Layster.Spatial ならルール・Mind・data を起動時に取りに行き、APK を入れ直さずに使います。シーン・UI・モデル・拡張機能が変わったときはサーバーに新しい APK が置かれ、端末の ArsistFlow アプリが adb 無しで入れます。スクリプトの flow.*。"
+  },
+  "minIrVersion": 4,
+  "replaces": [
+    "content-source"
+  ],
+  "data": {
+    "version": 1,
+    "settings": [
+      {
+        "key": "server",
+        "type": "string",
+        "default": "https://mirai.xn--nbks.com/arssit",
+        "label": {
+          "en": "Server URL",
+          "ja": "サーバーの URL"
+        },
+        "help": {
+          "en": "The ArsistFlow server (mirai.りん.com/arssit = https://mirai.xn--nbks.com/arssit). http:// works on a LAN.",
+          "ja": "ArsistFlow サーバー (mirai.りん.com/arssit = https://mirai.xn--nbks.com/arssit)。LAN なら http:// でもよい。"
+        }
+      },
+      {
+        "key": "readToken",
+        "type": "string",
+        "default": "",
+        "label": {
+          "en": "Read token",
+          "ja": "読み取りの合言葉"
+        },
+        "help": {
+          "en": "The server's READ_TOKEN, if it has one. Baked into the APK.",
+          "ja": "サーバーに READ_TOKEN があれば同じもの。APK に焼かれます。"
+        }
+      },
+      {
+        "key": "channel",
+        "type": "string",
+        "default": "main",
+        "label": {
+          "en": "Channel",
+          "ja": "チャンネル"
+        },
+        "help": {
+          "en": "main, dev, …: which line of updates this app follows.",
+          "ja": "main・dev など。どの系統の更新を受けるか。"
+        }
+      },
+      {
+        "key": "hotUpdate",
+        "type": "boolean",
+        "default": true,
+        "label": {
+          "en": "Use updated scripts without reinstalling",
+          "ja": "スクリプトの更新を入れ直さずに使う"
+        }
+      },
+      {
+        "key": "startupWaitMs",
+        "type": "number",
+        "default": 2500,
+        "label": {
+          "en": "Wait at start-up (ms)",
+          "ja": "起動時に待つ時間 (ミリ秒)"
+        },
+        "help": {
+          "en": "How long the start waits for the server. If it is slower, the last downloaded copy (or the APK's own) is used and the new one next time.",
+          "ja": "起動時にサーバーを待つ長さ。間に合わなければ前に取ったもの (無ければ APK のもの) を使い、新しいものは次の起動で使う。"
+        }
+      },
+      {
+        "key": "checkEverySeconds",
+        "type": "number",
+        "default": 300,
+        "label": {
+          "en": "Check for updates every (s)",
+          "ja": "更新を確かめる間隔 (秒)"
+        },
+        "help": {
+          "en": "0 = only at start-up.",
+          "ja": "0 = 起動時だけ。"
+        }
+      },
+      {
+        "key": "apkUpdate",
+        "type": "select",
+        "default": "notify",
+        "label": {
+          "en": "When a new APK is out",
+          "ja": "新しい APK が出たら"
+        },
+        "options": [
+          {
+            "value": "notify",
+            "label": {
+              "en": "Tell the script (flow:apkAvailable)",
+              "ja": "スクリプトに知らせる (flow:apkAvailable)"
+            }
+          },
+          {
+            "value": "open",
+            "label": {
+              "en": "Open ArsistFlow to install it",
+              "ja": "ArsistFlow を開いて入れる"
+            }
+          },
+          {
+            "value": "ignore",
+            "label": {
+              "en": "Ignore",
+              "ja": "何もしない"
+            }
+          }
+        ]
+      },
+      {
+        "key": "reportDevice",
+        "type": "boolean",
+        "default": true,
+        "label": {
+          "en": "Tell the server which version this device runs",
+          "ja": "この端末の版をサーバーに知らせる"
+        },
+        "help": {
+          "en": "Sends an anonymous device id (hashed), the model and the APK / content it runs.",
+          "ja": "匿名の端末 ID (ハッシュ)・機種・使っている APK と中身を送ります。"
+        }
+      }
+    ]
+  },
+  "script": {
+    "globals": [
+      "flow"
+    ]
+  },
+  "android": {
+    "permissions": [
+      "android.permission.INTERNET"
+    ]
+  },
+  "unity": {
+    "entry": "Arsist.Extensions.Flow.FlowExtension"
+  }
+}

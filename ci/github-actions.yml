@@ -1,0 +1,26 @@
+# .github/workflows/arsist-flow.yml の例 (アプリのリポジトリに置く)
+# Unity の入ったセルフホストのランナー (自分の PC など) で動かす。GitHub のランナーには Unity と sdk/ が無い。
+# Secrets: FLOW_TOKEN (サーバーの PUSH_TOKEN)、ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASS / ANDROID_KEY_ALIAS (署名の鍵)
+name: deliver
+on:
+  push:
+    branches: [main]
+jobs:
+  push:
+    runs-on: [self-hosted, linux]
+    env:
+      FLOW_SERVER: https://mirai.xn--nbks.com/arssit
+      FLOW_TOKEN: ${{ secrets.FLOW_TOKEN }}
+      ARSIST_DIR: /mnt/github/Arsist-EN          # Arsist のリポジトリ (npm run build:main 済み)
+      ARSIST_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ARSIST_ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: keystore
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/app.jks"
+          echo "ARSIST_ANDROID_KEYSTORE=$RUNNER_TEMP/app.jks" >> "$GITHUB_ENV"
+      # スクリプト・ルールだけの変更なら数秒 (APK は作らない)。シーン・UI・アセットが変わっていれば Unity でビルドして APK も送る
+      - run: node /mnt/github/ArsistFlow/cli/flow.mjs push . --channel main --note "$NOTE" --ext-folder /mnt/github/ArsistFlow/extensions
+        env:
+          NOTE: ${{ github.sha }}

@@ -94,6 +94,19 @@ cd android && ./build.sh --upload     # 作ってサーバーに置く (FLOW_SER
 - 裏で 30 分ごとに更新を確かめる (設定でオフ)。アプリの拡張機能から `arsistflow://update?package=…` で開かれると、そのアプリの更新を始める
 - 署名は設定不要。この PC の Android のデバッグ鍵 (`~/.android/debug.keystore`、Unity が Arsist のアプリに使うのと同じ) で署名する
 
+### ArsistFlow の APK はリリースからも取れる
+
+GitHub のリリースに `ArsistFlow.apk` が付く (`.github/workflows/release.yml`)。端末のブラウザで
+`https://github.com/rintaro-s/ArsistFlow/releases/latest/download/ArsistFlow.apk` を開けば最新が入る (サーバー不要)。
+
+- 出し方: タグを push する (`git tag v1.0.1 && git push origin v1.0.1`)、または Actions → release → Run workflow でタグを入力。
+  タグ `v1.2.3` → versionName `1.2.3`、versionCode `10203`
+- 署名: リリースは毎回同じ鍵で署名する (でないと端末の ArsistFlow を上書き更新できない)。鍵は Secrets に置く:
+  `FLOW_KEYSTORE_B64` (鍵ファイルを `base64 -w0` したもの) と `FLOW_KEYSTORE_PASS`。別名 (alias) は `arsist-flow`。
+  無ければ Action は止まる
+- 手元で同じ鍵で作るなら `FLOW_KEYSTORE=… FLOW_KEYSTORE_PASS=… FLOW_KEY_ALIAS=arsist-flow ./build.sh`
+  (鍵を指定しない `./build.sh` は PC のデバッグ鍵で署名するので、リリースから入れた ArsistFlow には上書きできない)
+
 ## 3. アプリに拡張機能を入れる
 
 Arsist の CLI / エディタに `extensions/` を登録する (エディタなら 拡張機能 → 読み込み、または):

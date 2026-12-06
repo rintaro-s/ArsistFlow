@@ -1,0 +1,79 @@
+# ArsistFlow アプリ (android/) を作って GitHub のリリースに APK を付ける。
+#   タグ v1.2.3 を push → リリース v1.2.3 に ArsistFlow.apk (versionName 1.2.3、versionCode 10203)
+#   Actions タブから手で動かす (workflow_dispatch) → タグを入力
+# 署名: Secrets の FLOW_KEYSTORE_B64 (鍵ファイルを base64 にしたもの) と FLOW_KEYSTORE_PASS が要る。
+#   毎回同じ鍵でないと、端末の ArsistFlow を新しい版で上書き更新できないため。鍵が無ければ止まる。
+# 端末からは https://github.com/rintaro-s/ArsistFlow/releases/latest/download/ArsistFlow.apk で最新が取れる。
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'リリースのタグ (例 v1.0.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: version
+        id: v
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          name="${TAG#v}"
+          if ! [[ "$name" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "tag must look like v1.2.3 (got $TAG)"; exit 1
+          fi
+          code=$(( BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3] ))
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      - name: signing key
+        env:
+          KEY_B64: ${{ secrets.FLOW_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEY_B64" ]; then
+            echo "::error::Secret FLOW_KEYSTORE_B64 is not set (Settings → Secrets and variables → Actions). See README「リリース」."
+            exit 1
+          fi
+          echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+
+      - name: build
+        env:
+          ANDROID_SDK: ${{ env.ANDROID_HOME }}
+          FLOW_KEYSTORE: ${{ runner.temp }}/release.jks
+          FLOW_KEYSTORE_PASS: ${{ secrets.FLOW_KEYSTORE_PASS }}
+          FLOW_KEY_ALIAS: arsist-flow
+          FLOW_VERSION_NAME: ${{ steps.v.outputs.name }}
+          FLOW_VERSION_CODE: ${{ steps.v.outputs.code }}
+        run: |
+          # ランナーの SDK に android-35 が無ければ入れる
+          [ -f "$ANDROID_SDK/platforms/android-35/android.jar" ] || yes | "$ANDROID_SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" >/dev/null
+          ./android/build.sh
+          rm -f "$RUNNER_TEMP/release.jks"
+
+      - name: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" android/build/ArsistFlow.apk --clobber
+          else
+            gh release create "$TAG" android/build/ArsistFlow.apk --title "ArsistFlow $TAG" --generate-notes --target "$GITHUB_SHA"
+          fi

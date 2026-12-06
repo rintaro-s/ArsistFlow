@@ -10,6 +10,7 @@
 #   署名: 既定はこの PC の Android のデバッグ鍵 ~/.android/debug.keystore (Unity が Arsist のアプリに使うのと同じ。
 #         無ければ Android Studio と同じ決まりで作る)。設定は要らない。別の鍵にするなら
 #   FLOW_KEYSTORE / FLOW_KEYSTORE_PASS / FLOW_KEY_ALIAS
+#   FLOW_VERSION_NAME / FLOW_VERSION_CODE  AndroidManifest.xml の版を上書き (リリースの Action がタグから渡す)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -28,7 +29,10 @@ for t in aapt2 d8 zipalign apksigner; do [ -x "$BT/$t" ] || { echo "missing $BT/
 
 rm -rf build && mkdir -p build/res build/classes build/dex
 "$BT/aapt2" compile --dir res -o build/res/res.zip
-"$BT/aapt2" link -I "$PLATFORM" --manifest AndroidManifest.xml -o build/unsigned.apk --java build/gen build/res/res.zip --auto-add-overlay
+VERSION_ARGS=()
+[ -n "${FLOW_VERSION_NAME:-}" ] && VERSION_ARGS+=(--version-name "$FLOW_VERSION_NAME" --replace-version)
+[ -n "${FLOW_VERSION_CODE:-}" ] && VERSION_ARGS+=(--version-code "$FLOW_VERSION_CODE" --replace-version)
+"$BT/aapt2" link -I "$PLATFORM" --manifest AndroidManifest.xml -o build/unsigned.apk --java build/gen build/res/res.zip --auto-add-overlay "${VERSION_ARGS[@]}"
 javac -source 11 -target 11 -encoding UTF-8 -Xlint:-options -classpath "$PLATFORM" -d build/classes \
   $(find src build/gen -name '*.java')
 "$BT/d8" --release --min-api 26 --lib "$PLATFORM" --output build/dex $(find build/classes -name '*.class')
@@ -47,6 +51,6 @@ fi
 echo "built $(pwd)/build/ArsistFlow.apk ($(du -h build/ArsistFlow.apk | cut -f1))"
 
 if [ "${1:-}" = "--upload" ]; then
-  VERSION="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml | head -1)"
+  VERSION="${FLOW_VERSION_NAME:-$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml | head -1)}"
   node ../cli/flow.mjs upload-apk com.arsist.flow build/ArsistFlow.apk --name ArsistFlow --version "$VERSION"
 fi

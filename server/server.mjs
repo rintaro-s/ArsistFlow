@@ -12,6 +12,7 @@
 //
 // 設定 (環境変数、または DATA_DIR/config.json の同じ名前のキー):
 //   PORT=8787  HOST=0.0.0.0  BASE_PATH=/arssit  DATA_DIR=./data
+//   INSTALLER_URL  端末に入れる ArsistFlow.apk の場所 (既定: GitHub リリースの最新)。/installer.apk はここへ転送する
 //   PUSH_TOKEN   送る (CI) ための合言葉。必須 (無ければ送れない)
 //   READ_TOKEN   取る (端末) ための合言葉。空なら誰でも取れる
 //   KEEP_APKS=10 アプリごとに残す APK の数 (古いものから消す。チャンネルの最新は消さない)
@@ -49,6 +50,7 @@ function loadConfig() {
     readToken: String(get('READ_TOKEN', '')),
     keepApks: Math.max(1, Number(get('KEEP_APKS', 10))),
     maxUpload: Math.max(1, Number(get('MAX_UPLOAD_MB', 2048))) * 1024 * 1024,
+    installerUrl: String(get('INSTALLER_URL', 'https://github.com/rintaro-s/ArsistFlow/releases/latest/download/ArsistFlow.apk')),
   };
 }
 
@@ -386,7 +388,6 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 async function homePage(base) {
   const apps = await listApps();
-  const installer = apps.find((a) => a.id === INSTALLER_ID);
   const rows = apps.filter((a) => a.id !== INSTALLER_ID).map((a) => {
     const l = latestApk(a, 'main') ?? [...a.apks].sort((x, y) => y.uploadedAt.localeCompare(x.uploadedAt))[0];
     return `<tr><td><b>${esc(a.name)}</b><br><small>${esc(a.id)}</small></td><td>${esc(l?.version)}<br><small>${esc(l?.uploadedAt?.slice(0, 16).replace('T', ' '))}</small></td>
@@ -399,7 +400,7 @@ a{color:#7cc4ff}table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;
 .box{background:#1f232a;border-radius:8px;padding:12px 16px;margin:16px 0}small{color:#9aa}</style></head><body><main>
 <h1>ArsistFlow</h1>
 <div class="box"><b>1. 端末に ArsistFlow を入れる</b><br>
-${installer ? `<a href="${base}/installer.apk">ArsistFlow.apk をダウンロード</a> (この端末のブラウザで開いて入れる)` : 'まだ ArsistFlow の APK が置かれていません (<code>android/build.sh --upload</code>)'}<br>
+<a href="${base}/installer.apk">ArsistFlow.apk をダウンロード</a> (この端末のブラウザで開いて入れる。GitHub リリースの最新版)<br>
 <small>入れたら ArsistFlow を開き、「提供元不明のアプリ」を許可すると、下のアプリを adb 無しで入れ・更新できます。</small></div>
 <div class="box"><b>2. アプリ</b><table><tr><th>アプリ</th><th>版</th><th></th><th>端末</th></tr>${rows || '<tr><td colspan="4">まだありません</td></tr>'}</table></div>
 <p><small>ArsistFlow server ${VERSION} · API: <code>${esc(base)}/api/apps</code></small></p>
@@ -420,10 +421,9 @@ async function route(req, res) {
   if ((m === 'GET' || m === 'HEAD') && (p === '/' || p === '')) return send(res, 200, await homePage(base));
   if (m === 'GET' && p === '/api/health') return send(res, 200, { ok: true, server: 'arsist-flow', version: VERSION });
   if ((m === 'GET' || m === 'HEAD') && p === '/installer.apk') {
-    const app = await readApp(INSTALLER_ID);
-    const l = latestApk(app, 'main');
-    if (!l) throw new HttpError(404, 'the ArsistFlow APK has not been uploaded yet');
-    return sendFile(req, res, path.join(appDir(INSTALLER_ID), 'apk', `${l.sha256}.apk`), 'application/vnd.android.package-archive', 'ArsistFlow.apk');
+    // ArsistFlow 本体は GitHub のリリース (Action が作り、リリース用の鍵で署名) から入れる。サーバーには置かない
+    res.writeHead(302, { Location: cfg.installerUrl, 'Cache-Control': 'no-store' });
+    return res.end();
   }
   if (seg[0] !== 'api' || seg[1] !== 'apps') throw new HttpError(404, 'not found');
 

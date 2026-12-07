@@ -2,12 +2,14 @@
 <!-- ArsistFlow: Arsist アプリを adb 無しで入れる・更新する (提供元不明のアプリのインストーラー) -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.arsist.flow"
-    android:versionCode="1"
-    android:versionName="1.0.0">
+    android:versionCode="3"
+    android:versionName="1.0.2">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- UpdateJob の setRequiredNetworkType に要る (無いと起動時に SecurityException で落ちる) -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Android 12+: 自分が入れたアプリの更新を、確認無しで入れる -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />

@@ -23,7 +23,12 @@ public final class UpdateJob extends JobService {
                 .setPeriodic(30 * 60 * 1000L)
                 .setPersisted(true)
                 .build();
-        js.schedule(job);
+        try {
+            js.schedule(job);
+        } catch (RuntimeException e) {
+            // 権限 (ACCESS_NETWORK_STATE) が無い端末・古いマニフェストでも、アプリは落とさない (手動の確認はできる)
+            android.util.Log.w("ArsistFlow", "update job not scheduled", e);
+        }
     }
 
     @Override

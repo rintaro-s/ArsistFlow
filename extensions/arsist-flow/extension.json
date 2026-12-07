@@ -19,14 +19,14 @@
       {
         "key": "server",
         "type": "string",
-        "default": "https://mirai.xn--nbks.com/arssit",
+        "default": "https://lorinta.f5.si/arssit",
         "label": {
           "en": "Server URL",
           "ja": "サーバーの URL"
         },
         "help": {
-          "en": "The ArsistFlow server (mirai.りん.com/arssit = https://mirai.xn--nbks.com/arssit). http:// works on a LAN.",
-          "ja": "ArsistFlow サーバー (mirai.りん.com/arssit = https://mirai.xn--nbks.com/arssit)。LAN なら http:// でもよい。"
+          "en": "The ArsistFlow server (default https://lorinta.f5.si/arssit). http:// works on a LAN.",
+          "ja": "ArsistFlow サーバー (既定 https://lorinta.f5.si/arssit)。LAN なら http:// でもよい。"
         }
       },
       {

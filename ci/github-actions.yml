@@ -9,7 +9,7 @@ jobs:
   push:
     runs-on: [self-hosted, linux]
     env:
-      FLOW_SERVER: https://mirai.xn--nbks.com/arssit
+      FLOW_SERVER: https://lorinta.f5.si/arssit
       FLOW_TOKEN: ${{ secrets.FLOW_TOKEN }}
       ARSIST_DIR: /mnt/github/Arsist-EN          # Arsist のリポジトリ (npm run build:main 済み)
       ARSIST_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}

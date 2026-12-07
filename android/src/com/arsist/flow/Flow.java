@@ -31,7 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 final class Flow {
-    static final String DEFAULT_SERVER = "https://mirai.xn--nbks.com/arssit"; // mirai.りん.com/arssit
+    static final String DEFAULT_SERVER = "https://lorinta.f5.si/arssit";
     static final String NOTIFY_CHANNEL = "updates";
 
     private Flow() {}

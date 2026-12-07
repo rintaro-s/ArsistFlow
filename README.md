@@ -7,7 +7,7 @@ Arsist アプリの **CI/CD 配信**。adb を使わずに Android 端末 (ス�
  CI / 自分の PC                      Raspberry Pi                          端末
  ─────────────                       ───────────────                       ──────────────────────────
  flow push <project>  ── APK ──▶     server/server.mjs      ◀── 一覧 ──     ArsistFlow アプリ (android/)
-   ├ 焼いた中身が同じ: 中身だけ ──▶   https://mirai.りん.com/arssit  ── APK ─▶   提供元不明のアプリとして入れる・更新する
+   ├ 焼いた中身が同じ: 中身だけ ──▶   https://lorinta.f5.si/arssit   ── APK ─▶   提供元不明のアプリとして入れる・更新する
    └ 変わった: Unity でビルド ─▶                              ◀─ check ─    Arsist アプリ + 拡張機能 arsist-flow
                                                               ── 中身 ─▶     起動時にスクリプト / spatial.json を差し替え
 ```
@@ -20,8 +20,7 @@ Arsist アプリの **CI/CD 配信**。adb を使わずに Android 端末 (ス�
 | `cli/flow.mjs` | CI から送るコマンド (`flow push`) |
 | `ci/` | GitHub Actions の例 |
 
-URL について: **mirai.りん.com** は国際化ドメインで、ASCII では **`mirai.xn--nbks.com`**。アプリ・CLI の既定は
-`https://mirai.xn--nbks.com/arssit`。パスは依頼どおり `/arssit` にしてあるが、`/arsist` の打ち間違いなら
+URL について: アプリ・CLI・拡張機能の既定は `https://lorinta.f5.si/arssit`。パスは依頼どおり `/arssit` にしてあるが、`/arsist` の打ち間違いなら
 サーバーの `BASE_PATH`・拡張機能の `server`・ArsistFlow アプリの設定・`FLOW_SERVER` を変えるだけでよい。
 
 ## 何が「入れ直し不要」か
@@ -85,7 +84,7 @@ PUSH_TOKEN=$(openssl rand -hex 32) node server.mjs      # 試すだけ: http://<
 cd android && ./build.sh --upload     # 作ってサーバーに置く (FLOW_SERVER / FLOW_TOKEN)
 ```
 
-端末のブラウザで `https://mirai.xn--nbks.com/arssit/` を開き、「ArsistFlow.apk をダウンロード」から入れる
+端末のブラウザで `https://lorinta.f5.si/arssit/` を開き、「ArsistFlow.apk をダウンロード」から入れる
 (Quest: 開発者モードで、ブラウザから入れる / 最初の 1 回だけ adb でもよい)。ArsistFlow を開いて上の帯をタップし、
 **「提供元不明のアプリのインストール」を許可**する。以後は一覧の「入れる」「更新」で、adb 無しに入る。
 
@@ -130,7 +129,7 @@ export ARSIST_ANDROID_KEYSTORE=/path/app.jks ARSIST_ANDROID_KEY_ALIAS=app ARSIST
 ## 4. CI から送る
 
 ```bash
-export FLOW_SERVER=https://mirai.xn--nbks.com/arssit FLOW_TOKEN=<PUSH_TOKEN> ARSIST_DIR=/mnt/github/Arsist-EN
+export FLOW_SERVER=https://lorinta.f5.si/arssit FLOW_TOKEN=<PUSH_TOKEN> ARSIST_DIR=/mnt/github/Arsist-EN
 node cli/flow.mjs push <project> [--channel main] [--note "…"] [--ext-folder /mnt/github/ArsistFlow/extensions]
 node cli/flow.mjs bake <project>          # 指紋だけ (サーバーに触らない)
 node cli/flow.mjs apps                    # 一覧

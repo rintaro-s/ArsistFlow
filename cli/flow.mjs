@@ -15,7 +15,7 @@
 //   flow upload-apk <package> <file.apk> [--name N] [--version V] [--channel C]   手で APK を置く
 //   flow promote <package> <sha256> --channel main                              dev の APK を main にも出す
 //
-// 設定: --server / FLOW_SERVER (既定 https://mirai.xn--nbks.com/arssit)、--token / FLOW_TOKEN (サーバーの PUSH_TOKEN)、
+// 設定: --server / FLOW_SERVER (既定 https://lorinta.f5.si/arssit)、--token / FLOW_TOKEN (サーバーの PUSH_TOKEN)、
 //       --arsist / ARSIST_DIR (Arsist のリポジトリ。既定はこのフォルダの隣の Arsist-EN)。
 //       ビルドの Unity・出力先などは Arsist の CLI と同じ (ARSIST_UNITY_PATH、ARSIST_OUTPUT_PATH、ARSIST_SDK_DIR …)。
 // ==============================================
@@ -28,7 +28,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const DEFAULT_SERVER = 'https://mirai.xn--nbks.com/arssit';
+const DEFAULT_SERVER = 'https://lorinta.f5.si/arssit';
 const BAKE_FORMAT = 'arsist-flow.bake/1';
 
 // ---- 引数 ----

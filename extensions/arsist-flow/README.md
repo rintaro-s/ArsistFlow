@@ -1,6 +1,6 @@
 # ArsistFlow (配信・更新) — `arsist-flow`
 
-ArsistFlow サーバー (既定 `https://mirai.xn--nbks.com/arssit` = mirai.りん.com/arssit) から更新を受け取る拡張機能。
+ArsistFlow サーバー (既定 `https://lorinta.f5.si/arssit`) から更新を受け取る拡張機能。
 エンジンの置き換えられる部品 **`content-source`** (起動時に読む中身の出どころ) を置き換える。
 
 | 変えたもの | 端末に届く方法 |
@@ -32,7 +32,7 @@ ArsistFlow サーバー (既定 `https://mirai.xn--nbks.com/arssit` = mirai.り�
 
 | 欄 | 既定 | 意味 |
 |---|---|---|
-| `server` | `https://mirai.xn--nbks.com/arssit` | サーバーの URL。LAN なら `http://192.168.x.x:8787/arssit` も可 |
+| `server` | `https://lorinta.f5.si/arssit` | サーバーの URL。LAN なら `http://192.168.x.x:8787/arssit` も可 |
 | `readToken` | `""` | サーバーの `READ_TOKEN` (あれば)。APK に焼かれる |
 | `channel` | `main` | 受け取る系統 (`main` / `dev` …)。`flow push --channel` と合わせる |
 | `hotUpdate` | `true` | スクリプト等を入れ直さずに更新する。オフなら APK の中身だけ (APK の更新の知らせは来る) |

@@ -82,7 +82,7 @@ namespace Arsist.Extensions.Flow
         public FlowState(ArsistExtensionContext context)
         {
             Context = context;
-            Server = context.GetString("server", "https://mirai.xn--nbks.com/arssit");
+            Server = context.GetString("server", "https://lorinta.f5.si/arssit");
             Channel = context.GetString("channel", "main");
             HotUpdate = context.GetBool("hotUpdate", true);
             StartupWaitMs = Mathf.Clamp((int)context.GetFloat("startupWaitMs", 2500), 0, 30000);
